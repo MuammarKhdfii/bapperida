@@ -1,628 +1,361 @@
-﻿﻿<!DOCTYPE html>
+﻿﻿﻿<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login — Sistem Penilaian Inovasi 2026</title>
   <style>
-    *{box-sizing:border-box;margin:0;padding:0}
-    :root{
-      --primary:#2563eb;--primary-dark:#1e40af;--primary-light:#dbeafe;
-      --green:#059669;--accent:#fbbf24;
-      --text:#111827;--muted:#6b7280;--border:#e5e7eb;
-    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       min-height: 100vh;
+      font-family: 'Segoe UI', Inter, Arial, sans-serif;
+      background: linear-gradient(160deg, #0f2d5e 0%, #1a4a8a 55%, #1e5fa8 100%);
       display: flex;
-      font-family: Inter, 'Segoe UI', Arial, sans-serif;
-      background: #0f172a;
-      overflow: hidden;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
     }
 
-    /* ── Background animated ── */
-    .bg-scene {
+    /* Motif diagonal latar */
+    body::before {
+      content: "";
       position: fixed;
       inset: 0;
-      z-index: 0;
-      overflow: hidden;
-    }
-    .bg-gradient {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg,
-        #0f172a 0%,
-        #1e3a8a 40%,
-        #1e40af 70%,
-        #0f172a 100%);
-      background-size: 400% 400%;
-      animation: bgShift 12s ease infinite;
-    }
-    @keyframes bgShift {
-      0%,100% { background-position: 0% 50%; }
-      50%      { background-position: 100% 50%; }
-    }
-    /* Orbs */
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(80px);
-      opacity: 0.35;
-      animation: orbFloat ease-in-out infinite;
-    }
-    .orb-1 {
-      width: 600px; height: 600px;
-      background: radial-gradient(circle, #3b82f6 0%, transparent 70%);
-      top: -200px; left: -200px;
-      animation-duration: 14s;
-    }
-    .orb-2 {
-      width: 500px; height: 500px;
-      background: radial-gradient(circle, #6366f1 0%, transparent 70%);
-      bottom: -150px; right: -100px;
-      animation-duration: 18s;
-      animation-delay: -6s;
-    }
-    .orb-3 {
-      width: 300px; height: 300px;
-      background: radial-gradient(circle, #fbbf24 0%, transparent 70%);
-      top: 50%; left: 50%;
-      opacity: 0.15;
-      animation-duration: 22s;
-      animation-delay: -10s;
-    }
-    @keyframes orbFloat {
-      0%,100% { transform: translate(0, 0) scale(1); }
-      33%      { transform: translate(30px, -40px) scale(1.05); }
-      66%      { transform: translate(-20px, 25px) scale(0.97); }
-    }
-    /* Grid lines */
-    .bg-grid {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-      background-size: 60px 60px;
-    }
-    /* Floating particles */
-    .particles {
-      position: absolute;
-      inset: 0;
-      overflow: hidden;
-    }
-    .particle {
-      position: absolute;
-      width: 3px; height: 3px;
-      background: rgba(255,255,255,0.6);
-      border-radius: 50%;
-      animation: particleRise linear infinite;
-    }
-    @keyframes particleRise {
-      0%   { transform: translateY(0) translateX(0); opacity: 0; }
-      10%  { opacity: 1; }
-      90%  { opacity: 1; }
-      100% { transform: translateY(-100vh) translateX(30px); opacity: 0; }
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 40px,
+        rgba(255,255,255,0.025) 40px,
+        rgba(255,255,255,0.025) 42px
+      );
+      pointer-events: none;
     }
 
-    /* ── Layout ── */
-    .page {
+    /* ── Kartu utama ── */
+    .card {
       position: relative;
-      z-index: 1;
-      display: flex;
+      background: white;
+      border-radius: 20px;
       width: 100%;
-      min-height: 100vh;
-      align-items: stretch;
+      max-width: 420px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35), 0 4px 16px rgba(0,0,0,0.15);
+      overflow: hidden;
+    }
+
+    /* Strip warna merah-kuning-biru di atas (bendera Metro) */
+    .card-stripe {
+      height: 5px;
+      background: linear-gradient(90deg, #dc2626 0%, #dc2626 33%, #fbbf24 33%, #fbbf24 66%, #2563eb 66%, #2563eb 100%);
+    }
+
+    .card-body {
+      padding: 36px 36px 32px;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .logo-box {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 16px;
+      background: #f0f7ff;
+      border-radius: 18px;
+      border: 2px solid #dbeafe;
+      display: flex;
+      align-items: center;
       justify-content: center;
     }
 
-    /* ── Left panel ── */
-    .left-panel {
-      flex: 1;
-      max-width: 520px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 60px 48px 60px 56px;
-      color: white;
-      position: relative;
+    .logo-box img {
+      width: 68%;
+      height: 68%;
+      object-fit: contain;
     }
-    .left-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.2);
-      backdrop-filter: blur(8px);
-      border-radius: 999px;
-      padding: 8px 18px;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      margin-bottom: 32px;
-      color: #93c5fd;
-    }
-    .left-badge::before {
-      content: "";
-      width: 8px; height: 8px;
-      background: #4ade80;
-      border-radius: 50%;
-      box-shadow: 0 0 0 3px rgba(74,222,128,0.3);
-      animation: pulse 2s ease infinite;
-    }
-    @keyframes pulse {
-      0%,100% { box-shadow: 0 0 0 3px rgba(74,222,128,0.3); }
-      50%      { box-shadow: 0 0 0 6px rgba(74,222,128,0.1); }
-    }
-    .left-title {
-      font-size: clamp(32px, 3.5vw, 52px);
-      font-weight: 900;
-      line-height: 1.1;
-      letter-spacing: -0.03em;
-      margin-bottom: 20px;
-    }
-    .left-title span {
-      background: linear-gradient(135deg, #fbbf24, #f97316);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .left-subtitle {
-      font-size: 17px;
-      color: rgba(255,255,255,0.7);
-      line-height: 1.7;
-      max-width: 420px;
-      margin-bottom: 16px;
-    }
-    /* Stats */
-    .left-stats {
-      display: flex;
-      gap: 28px;
-      margin-bottom: 12px;
-    }
-    .stat-item {
-      text-align: center;
-    }
-    .stat-num {
-      font-size: 32px;
-      font-weight: 900;
-      color: #fbbf24;
-      line-height: 1;
-      display: block;
-    }
-    .stat-label {
+
+    .header-org {
       font-size: 11px;
+      font-weight: 800;
+      color: #1d4ed8;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+    }
+
+    .header-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #111827;
+      letter-spacing: -0.01em;
+      margin-bottom: 3px;
+    }
+
+    .header-sub {
+      font-size: 12.5px;
+      color: #9ca3af;
+      font-weight: 500;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #e5e7eb;
+    }
+    .divider span {
+      font-size: 11px;
+      color: #d1d5db;
       font-weight: 700;
-      color: rgba(255,255,255,0.5);
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      margin-top: 4px;
-      display: block;
-    }
-    .stat-divider {
-      width: 1px;
-      background: rgba(255,255,255,0.15);
-      align-self: stretch;
-    }
-    /* Logo area */
-    .left-logo {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      padding: 16px 20px;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.15);
-      backdrop-filter: blur(8px);
-      border-radius: 16px;
-    }
-    .left-logo img {
-      width: 52px; height: 52px;
-      object-fit: contain;
-      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.3));
-    }
-    .left-logo-text {
-      font-size: 13px;
-      font-weight: 700;
-      color: rgba(255,255,255,0.9);
-      line-height: 1.5;
-    }
-    .left-logo-text small {
-      display: block;
-      font-size: 11px;
-      color: rgba(255,255,255,0.5);
-      font-weight: 600;
     }
 
-    /* ── Right panel (form) ── */
-    .right-panel {
-      width: 460px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 40px 48px 40px 32px;
-    }
-    .login-card {
-      width: 100%;
-      background: rgba(255,255,255,0.97);
-      border-radius: 28px;
-      padding: 44px 40px 36px;
-      box-shadow:
-        0 40px 80px rgba(0,0,0,0.5),
-        0 0 0 1px rgba(255,255,255,0.1),
-        inset 0 1px 0 rgba(255,255,255,0.8);
-      animation: cardIn 0.7s cubic-bezier(0.34,1.56,0.64,1) both;
-      position: relative;
-      overflow: hidden;
-    }
-    @keyframes cardIn {
-      from { opacity: 0; transform: translateY(40px) scale(0.92); }
-      to   { opacity: 1; transform: none; }
-    }
-    .login-card::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 5px;
-      background: linear-gradient(90deg, #dc2626 0%, #fbbf24 33%, #2563eb 66%, #059669 100%);
-      background-size: 300% 100%;
-      animation: bgShift 4s linear infinite;
-    }
+    /* ── Field ── */
+    .field { margin-bottom: 18px; }
 
-    /* Card header */
-    .card-header {
-      text-align: center;
-      margin-bottom: 32px;
-    }
-    .card-icon {
-      width: 72px; height: 72px;
-      margin: 0 auto 16px;
-      background: linear-gradient(135deg, #eff6ff, #dbeafe);
-      border-radius: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 20px rgba(37,99,235,0.15);
-    }
-    .card-icon img {
-      width: 85%; height: 85%;
-      object-fit: contain;
-    }
-    .card-title {
-      font-size: 22px;
-      font-weight: 900;
-      color: #111827;
-      margin-bottom: 4px;
-      letter-spacing: -0.01em;
-    }
-    .card-sub {
-      font-size: 13px;
-      color: #9ca3af;
-      font-weight: 600;
-    }
-
-    /* Form elements */
-    .form-group { margin-bottom: 20px; }
-    .form-label {
+    .field label {
       display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       color: #374151;
-      margin-bottom: 8px;
-      letter-spacing: 0.01em;
+      margin-bottom: 6px;
     }
-    .input-wrap { position: relative; }
-    .input-icon {
+
+    .field-wrap { position: relative; }
+
+    .field-icon {
       position: absolute;
-      left: 14px; top: 50%;
+      left: 12px;
+      top: 50%;
       transform: translateY(-50%);
-      font-size: 17px;
-      color: #9ca3af;
       pointer-events: none;
-      transition: color 0.2s;
+      color: #9ca3af;
+      display: flex;
     }
-    .input-wrap input {
+    .field-icon svg { width: 16px; height: 16px; }
+
+    .field-wrap input {
       width: 100%;
-      padding: 13px 16px 13px 42px;
-      border: 2px solid #e5e7eb;
-      border-radius: 13px;
-      font-size: 15px;
+      padding: 12px 14px 12px 38px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 14px;
       font-family: inherit;
       color: #111827;
-      background: #f9fafb;
-      transition: all 0.2s ease;
+      background: #fafafa;
       outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
     }
-    .input-wrap input:hover {
-      border-color: #d1d5db;
-      background: white;
-    }
-    .input-wrap input:focus {
+
+    .field-wrap input:hover { border-color: #c7d2fe; background: white; }
+    .field-wrap input:focus {
       border-color: #3b82f6;
       background: white;
-      box-shadow: 0 0 0 4px rgba(59,130,246,0.12);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
     }
-    .input-wrap input:focus ~ .input-icon { color: #3b82f6; }
+
     .pw-toggle {
       position: absolute;
-      right: 12px; top: 50%;
+      right: 10px; top: 50%;
       transform: translateY(-50%);
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: #9ca3af;
-      padding: 4px 8px;
-      border-radius: 6px;
-      transition: all 0.2s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: none; border: none;
+      cursor: pointer; color: #9ca3af;
+      padding: 5px; border-radius: 6px;
+      display: flex; transition: color 0.15s;
     }
-    .pw-toggle:hover { background: #f3f4f6; color: #3b82f6; }
-    .pw-toggle svg { width: 20px; height: 20px; }
+    .pw-toggle:hover { color: #3b82f6; }
+    .pw-toggle svg { width: 17px; height: 17px; }
 
-    /* Submit button */
+    /* ── Error ── */
+    .login-error {
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: none;
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      color: #dc2626;
+    }
+    .login-error.show { display: block; }
+    @keyframes shake {
+      0%,100%{transform:translateX(0)} 20%{transform:translateX(-5px)} 60%{transform:translateX(5px)}
+    }
+    .login-error.show { animation: shake 0.3s ease; }
+
+    /* Role buttons */
+    .role-select-btn {
+      width: 100%; padding: 11px 14px; margin: 4px 0;
+      background: #eff6ff; color: #1e40af;
+      border: 1.5px solid #bfdbfe; border-radius: 8px;
+      font-size: 13.5px; font-weight: 700; font-family: inherit;
+      cursor: pointer; transition: all 0.15s; text-align: left;
+    }
+    .role-select-btn:hover { background: #2563eb; color: white; border-color: #2563eb; }
+
+    /* ── Tombol login ── */
     .login-btn {
       width: 100%;
-      padding: 15px;
-      background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
-      color: white;
-      border: none;
-      border-radius: 14px;
-      font-size: 15px;
-      font-weight: 800;
-      font-family: inherit;
-      cursor: pointer;
-      transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
-      box-shadow: 0 8px 20px rgba(37,99,235,0.3), 0 2px 8px rgba(0,0,0,0.1);
-      position: relative;
-      overflow: hidden;
-      margin-top: 8px;
-    }
-    .login-btn::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
-      opacity: 0;
-      transition: opacity 0.3s;
-    }
-    .login-btn:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 14px 32px rgba(37,99,235,0.4), 0 4px 12px rgba(0,0,0,0.15);
-    }
-    .login-btn:hover::after { opacity: 1; }
-    .login-btn:active { transform: translateY(-1px) scale(0.98); }
-    .login-btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none; box-shadow: none; }
-
-    /* Error box */
-    .login-error {
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 20px;
-      display: none;
-      animation: shake 0.4s ease, fadeIn 0.3s ease;
-      background: linear-gradient(135deg, #fee2e2, #fef2f2);
-      border: 2px solid #fca5a5;
-      color: #dc2626;
-      box-shadow: 0 4px 12px rgba(220,38,38,0.12);
-    }
-    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
-    @keyframes fadeIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
-    .login-error.show { display: block; }
-
-    /* Role selection */
-    .role-select-btn {
-      width: 100%;
-      padding: 12px 16px;
-      margin: 6px 0;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      padding: 13px;
+      background: #1d4ed8;
       color: white;
       border: none;
       border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 15px;
+      font-weight: 800;
       font-family: inherit;
       cursor: pointer;
-      transition: all 0.2s;
-      box-shadow: 0 4px 12px rgba(59,130,246,0.3);
+      transition: background 0.18s, transform 0.12s, box-shadow 0.18s;
+      box-shadow: 0 4px 14px rgba(29,78,216,0.28);
+      margin-top: 2px;
+      letter-spacing: 0.01em;
     }
-    .role-select-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(59,130,246,0.4);
+    .login-btn:hover:not(:disabled) {
+      background: #1e40af;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(29,78,216,0.35);
     }
+    .login-btn:active:not(:disabled) { transform: translateY(0); }
+    .login-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* Spinner */
+    /* Spinner gerigi */
     .spinner {
       display: inline-block;
       width: 16px; height: 16px;
-      border: 2.5px solid rgba(255,255,255,0.3);
-      border-top-color: white;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
       vertical-align: middle;
-      margin-right: 8px;
+      margin-right: 7px;
+      animation: spin 0.7s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Footer */
+    /* ── Footer kartu ── */
     .card-footer {
       text-align: center;
-      margin-top: 24px;
-      padding-top: 20px;
-      border-top: 1.5px solid #f3f4f6;
-      font-size: 12px;
+      padding: 14px 36px 18px;
+      border-top: 1px solid #f3f4f6;
+      font-size: 11.5px;
       color: #9ca3af;
       line-height: 1.6;
     }
-    .card-footer strong { color: #6b7280; }
+    .card-footer strong { color: #374151; }
 
-    /* ── Responsive: tablet & mobile ── */
-    @media (max-width: 900px) {
-      .left-panel { display: none; }
-      .right-panel { width: 100%; padding: 24px 20px; }
-    }
-    @media (max-width: 480px) {
-      .login-card { padding: 36px 24px 28px; border-radius: 20px; }
-      .card-title { font-size: 20px; }
+    /* Tahun badge di bawah kartu */
+    .bottom-note {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 11.5px;
+      color: rgba(255,255,255,0.4);
+      position: relative;
     }
   </style>
 </head>
 <body>
 
-<!-- Background -->
-<div class="bg-scene">
-  <div class="bg-gradient"></div>
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
-  <div class="bg-grid"></div>
-  <div class="particles" id="particles"></div>
-</div>
+  <div>
+    <div class="card">
+      <div class="card-stripe"></div>
 
-<div class="page">
+      <div class="card-body">
 
-  <!-- Left panel -->
-  <div class="left-panel">
-   
-
-    <h1 class="left-title">
-       Sistem Penilaian<br>
-      Inovasi Daerah<br>
-      <span>Kota Metro Tahun 2026</span>
-    </h1>
-
-    <p class="left-subtitle">
-      Platform digital penilaian inovasi daerah berbasis kolaborasi multi-juri dengan sinkronisasi data real-time.
-    </p>
-
-    <div class="left-stats">
-     
-  
-      <div class="stat-item">
-       
-      </div>
-      <div class="stat-divider"></div>
-      <div class="stat-item">
-       
-      </div>
-    </div>
-
-    <div class="left-logo">
-      <img src="logo-metro.png" alt="Logo Kota Metro"
-        onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect fill=%22%231e3a8a%22 width=%22100%22 height=%22100%22/%3E%3Ctext x=%2250%22 y=%2255%22 text-anchor=%22middle%22 fill=%22%23fbbf24%22 font-size=%2228%22 font-weight=%22bold%22 font-family=%22Arial%22%3EM%3C/text%3E%3C/svg%3E'">
-      <div class="left-logo-text">
-        BAPPERIDA Kota Metro
-        <small>Badan Perencanaan, Pembangunan, Riset dan Inovasi Daerah</small>
-      </div>
-    </div>
-  </div>
-
-  <!-- Right panel (form) -->
-  <div class="right-panel">
-    <div class="login-card">
-
-      <div class="card-header">
-        <div class="card-icon">
-          <img src="logo-metro.png" alt="Logo"
-            onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect fill=%22%231e3a8a%22 width=%22100%22 height=%22100%22/%3E%3Ctext x=%2250%22 y=%2255%22 text-anchor=%22middle%22 fill=%22%23fbbf24%22 font-size=%2228%22 font-weight=%22bold%22 font-family=%22Arial%22%3EM%3C/text%3E%3C/svg%3E'">
+        <!-- Header -->
+        <div class="header">
+          <div class="logo-box">
+            <img src="logo-metro.png" alt="Logo Kota Metro"
+              onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect fill=%22%231e3a8a%22 width=%22100%22 height=%22100%22/%3E%3Ctext x=%2250%22 y=%2259%22 text-anchor=%22middle%22 fill=%22%23fbbf24%22 font-size=%2232%22 font-weight=%22bold%22 font-family=%22Arial%22%3EM%3C/text%3E%3C/svg%3E'">
+          </div>
+          <div class="header-org">BAPPERIDA Kota Metro</div>
+          <div class="header-title">Sistem Penilaian Inovasi</div>
+          <div class="header-sub">Indeks Inovasi Daerah · Tahun 2026</div>
         </div>
-        <div class="card-title">Masuk ke Sistem</div>
-        <div class="card-sub">Sistem Penilaian Inovasi Daerah 2026</div>
-      </div>
 
-      <div id="loginError" class="login-error"></div>
+        <div class="divider"><span>Masuk dengan akun Anda</span></div>
 
-      <div class="form-group">
-        <label class="form-label" for="username">Username</label>
-        <div class="input-wrap">
-          <span class="input-icon">👤</span>
-          <input id="username" type="text" placeholder="Masukkan username…" autocomplete="username" autofocus>
+        <div id="loginError" class="login-error"></div>
+
+        <div class="field">
+          <label for="username">Username</label>
+          <div class="field-wrap">
+            <span class="field-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+              </svg>
+            </span>
+            <input id="username" type="text" placeholder="Masukkan username" autocomplete="username" autofocus>
+          </div>
         </div>
-      </div>
 
-      <div class="form-group">
-        <label class="form-label" for="password">Password</label>
-        <div class="input-wrap">
-          <span class="input-icon">🔒</span>
-          <input id="password" type="password" placeholder="Masukkan password…" autocomplete="current-password">
-          <button class="pw-toggle" onclick="togglePw()" type="button" id="pwToggle">
-            <svg id="iconEye" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-            </svg>
-            <svg id="iconEyeOff" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.477 0 8.268 2.943 9.542 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
-            </svg>
-          </button>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="field-wrap">
+            <span class="field-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+            </span>
+            <input id="password" type="password" placeholder="Masukkan password" autocomplete="current-password">
+            <button class="pw-toggle" onclick="togglePw()" type="button" id="pwToggle">
+              <svg id="iconEye" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+              </svg>
+              <svg id="iconEyeOff" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.477 0 8.268 2.943 9.542 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+              </svg>
+            </button>
+          </div>
         </div>
-      </div>
 
-      <button class="login-btn" id="loginBtn" onclick="doLogin()">Masuk</button>
+        <button class="login-btn" id="loginBtn" onclick="doLogin()">Masuk</button>
+
+      </div><!-- /card-body -->
 
       <div class="card-footer">
         <strong>BAPPERIDA Kota Metro</strong><br>
-        Sistem Penilaian Inovasi Daerah
+        Badan Perencanaan, Pembangunan, Riset dan Inovasi Daerah
       </div>
     </div>
-  </div>
 
-</div>
+    <div class="bottom-note">© 2026 BAPPERIDA Kota Metro · Sistem Penilaian Inovasi Daerah</div>
+  </div>
 
 <!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="auth.js"></script>
-
 <script>
-  // ── Generate floating particles ──
-  (function() {
-    const container = document.getElementById('particles');
-    for (let i = 0; i < 25; i++) {
-      const p = document.createElement('div');
-      p.className = 'particle';
-      p.style.cssText = `
-        left: ${Math.random() * 100}%;
-        bottom: -10px;
-        width: ${Math.random() * 3 + 1}px;
-        height: ${Math.random() * 3 + 1}px;
-        animation-duration: ${Math.random() * 15 + 10}s;
-        animation-delay: ${Math.random() * -20}s;
-        opacity: ${Math.random() * 0.6 + 0.2};
-      `;
-      container.appendChild(p);
-    }
-  })();
-
-  // ── Redirect jika sudah login ──
   const existingSession = getSession();
   if (existingSession) {
-    const cfg = { admin:"dashboard.html", juri_judul:"penilaian.html", juri_sid:"penilaian.html" };
+    const cfg = { admin:"dashboard.html", juri_judul:"index.html", juri_sid:"index.html" };
     window.location.replace(cfg[existingSession.role] || "login.html");
   }
 
-  // ── Paksa browser tidak cache halaman login ──
-  // Supaya back button dari halaman utama selalu render ulang (bukan dari cache)
   window.addEventListener('pageshow', function(e) {
     if (e.persisted) {
-      // Halaman di-restore dari bfcache — cek session ulang
       const s = getSession();
       if (s) {
-        const cfg = { admin:"dashboard.html", juri_judul:"penilaian.html", juri_sid:"penilaian.html" };
+        const cfg = { admin:"dashboard.html", juri_judul:"index.html", juri_sid:"index.html" };
         window.location.replace(cfg[s.role] || "login.html");
       } else {
-        // Sudah logout — reset form, jangan biarkan data lama terisi
         document.getElementById('username').value = '';
         document.getElementById('password').value = '';
         document.getElementById('loginError').classList.remove('show');
-        document.getElementById('loginBtn').disabled = false;
-        document.getElementById('loginBtn').innerHTML = 'Masuk';
-        document.getElementById('loginBtn').style.background = '';
+        const btn = document.getElementById('loginBtn');
+        btn.disabled = false;
+        btn.innerHTML = 'Masuk';
+        btn.style.background = '';
       }
     }
   });
@@ -636,28 +369,21 @@
     eyeOff.style.display = inp.type === "password" ? "none" : "";
   }
 
-  document.getElementById("password").addEventListener("keydown", e => {
-    if (e.key === "Enter") doLogin();
-  });
-  document.getElementById("username").addEventListener("keydown", e => {
-    if (e.key === "Enter") document.getElementById("password").focus();
-  });
+  document.getElementById("password").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
+  document.getElementById("username").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("password").focus(); });
 
   let pendingUser = null;
 
   function doLogin() {
     const btn      = document.getElementById("loginBtn");
     const errEl    = document.getElementById("loginError");
-    const username = document.getElementById("username").value;
+    const username = document.getElementById("username").value.trim();
     const password = document.getElementById("password").value;
 
-    if (!username || !password) {
-      showError("Username dan password wajib diisi.");
-      return;
-    }
+    if (!username || !password) { showError("Username dan password wajib diisi."); return; }
 
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span>Memverifikasi…';
+    btn.innerHTML = '<span class="spinner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" width="16" height="16"><path d="M12 2a1 1 0 011 1v2a1 1 0 01-2 0V3a1 1 0 011-1zm4.22 1.78a1 1 0 011.42 1.42l-1.42 1.41a1 1 0 01-1.41-1.41l1.41-1.42zM21 11h-2a1 1 0 010-2h2a1 1 0 010 2zm-1.78 6.22a1 1 0 01-1.42 1.42l-1.41-1.42a1 1 0 011.41-1.41l1.42 1.41zM13 21v-2a1 1 0 01-2 0v2a1 1 0 012 0zm-6.22-1.78a1 1 0 01-1.42-1.42l1.42-1.41a1 1 0 011.41 1.41l-1.41 1.42zM3 13H1a1 1 0 010-2h2a1 1 0 010 2zm1.78-8.22a1 1 0 011.41 1.41L4.78 7.6a1 1 0 01-1.41-1.41l1.41-1.41z"/></svg></span>Memverifikasi…';
     errEl.classList.remove("show");
 
     setTimeout(() => {
@@ -668,7 +394,6 @@
         btn.innerHTML = "Masuk";
         return;
       }
-
       if (result.needRoleSelection) {
         pendingUser = result.user;
         showRoleSelection(result.user);
@@ -676,31 +401,30 @@
         btn.innerHTML = "Masuk";
         return;
       }
-
-      btn.innerHTML = "Berhasil!";
-      btn.style.background = "linear-gradient(135deg,#10b981,#059669)";
+      btn.innerHTML = "Login Sukses";
+      btn.style.background = "#059669";
       setTimeout(() => { window.location.href = result.redirect; }, 700);
-    }, 600);
+    }, 500);
   }
 
   function showRoleSelection(user) {
     const errEl = document.getElementById("loginError");
     const roleLabels = { juri_judul: "🏛️ Juri Judul Inovasi", juri_sid: "📊 Juri Penilaian SID" };
-    let roleButtons = user.roles.map(role =>
+    const roleButtons = user.roles.map(role =>
       `<button onclick="selectRole('${role}')" class="role-select-btn">${roleLabels[role] || role}</button>`
     ).join('');
-    errEl.style.background = "linear-gradient(135deg, #dbeafe, #eff6ff)";
-    errEl.style.border = "2px solid #93c5fd";
-    errEl.style.color = "#1e40af";
-    errEl.innerHTML = `<div style="margin-bottom:10px;font-weight:800;font-size:14px;">Pilih Role Anda:</div>${roleButtons}`;
+    errEl.style.background = "#eff6ff";
+    errEl.style.border     = "1.5px solid #bfdbfe";
+    errEl.style.color      = "#1e40af";
+    errEl.innerHTML        = `<div style="margin-bottom:8px;font-weight:800;">Pilih Role Anda:</div>${roleButtons}`;
     errEl.classList.add("show");
   }
 
-  function selectRole(role) {
+  window.selectRole = function(role) {
     if (!pendingUser) return;
     const btn = document.getElementById("loginBtn");
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span>Memverifikasi…';
+    btn.innerHTML = '<span class="spinner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" width="16" height="16"><path d="M12 2a1 1 0 011 1v2a1 1 0 01-2 0V3a1 1 0 011-1zm4.22 1.78a1 1 0 011.42 1.42l-1.42 1.41a1 1 0 01-1.41-1.41l1.41-1.42zM21 11h-2a1 1 0 010-2h2a1 1 0 010 2zm-1.78 6.22a1 1 0 01-1.42 1.42l-1.41-1.42a1 1 0 011.41-1.41l1.42 1.41zM13 21v-2a1 1 0 01-2 0v2a1 1 0 012 0zm-6.22-1.78a1 1 0 01-1.42-1.42l1.42-1.41a1 1 0 011.41 1.41l-1.41 1.42zM3 13H1a1 1 0 010-2h2a1 1 0 010 2zm1.78-8.22a1 1 0 011.41 1.41L4.78 7.6a1 1 0 01-1.41-1.41l1.41-1.41z"/></svg></span>Masuk…';
     setTimeout(() => {
       const result = loginWithRole(pendingUser, role);
       if (!result.ok) {
@@ -709,19 +433,15 @@
         btn.innerHTML = "Masuk";
         return;
       }
-      btn.innerHTML = "Berhasil!";
-      btn.style.background = "linear-gradient(135deg,#10b981,#059669)";
+      btn.innerHTML = "Login Sukses";
+      btn.style.background = "#059669";
       setTimeout(() => { window.location.href = result.redirect; }, 700);
     }, 400);
-  }
-
-  window.selectRole = selectRole;
+  };
 
   function showError(msg) {
     const el = document.getElementById("loginError");
-    el.style.background = "";
-    el.style.border = "";
-    el.style.color = "";
+    el.style.background = ""; el.style.border = ""; el.style.color = "";
     el.textContent = "❌ " + msg;
     el.classList.remove("show");
     void el.offsetWidth;
@@ -730,4 +450,3 @@
 </script>
 </body>
 </html>
-

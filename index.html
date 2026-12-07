@@ -633,7 +633,37 @@
   // ── Load innovation data based on role ──
   const SESSION = getSession();
   daftarInovasi = getDaftarInovasiByRole(SESSION.role);
-  console.log(`Loaded ${daftarInovasi.length} innovations for role: ${SESSION.role}`);
+
+  // ── Cache loadAllDraf agar Firebase hanya dipanggil SEKALI per session ──
+  // Semua fungsi pakai cache ini, bukan hit Firebase langsung berulang kali
+  let _drafCache = null;
+  let _drafCacheTime = 0;
+  const CACHE_TTL = 30000; // 30 detik
+
+  const _origLoadAllDraf = loadAllDraf;
+  window.loadAllDraf = async function() {
+    const now = Date.now();
+    if (_drafCache && (now - _drafCacheTime) < CACHE_TTL) {
+      return _drafCache;
+    }
+    _drafCache = await _origLoadAllDraf();
+    _drafCacheTime = now;
+    return _drafCache;
+  };
+
+  // Invalidate cache saat ada perubahan data
+  window.invalidateDrafCache = function() {
+    _drafCache = null;
+    _drafCacheTime = 0;
+  };
+
+  // Override saveAllDraf agar selalu invalidate cache
+  const _origSaveAllDraf = saveAllDraf;
+  window.saveAllDraf = async function(all) {
+    _drafCache = all;        // update cache langsung
+    _drafCacheTime = Date.now();
+    return await _origSaveAllDraf(all);
+  };
 
   initScrollTop("scrollTopBtn");
   renderSessionNav("sessionNav");
@@ -1191,8 +1221,10 @@
       await updateStatusCards(last).catch(err => console.error('[updateStatusCards] Error:', err));
     }
     
-    // Update assessment progress
-    updateAssessmentProgress().catch(err => console.error('[updateAssessmentProgress] Error:', err));
+    // Update assessment progress — tunda agar tidak blokir UI awal
+    setTimeout(() => {
+      updateAssessmentProgress().catch(err => console.error('[updateAssessmentProgress] Error:', err));
+    }, 500);
 
     // Sync Firebase di background — re-populate setelah Firebase siap
     if (typeof firebaseReadyPromise !== 'undefined') {
@@ -1376,8 +1408,6 @@
     // Sanitize nama juri untuk pengecekan (sesuai dengan Firebase key format)
     const sanitizedName = currentUser ? currentUser.replace(/[\.,#$\[\]\/]/g, '_') : '';
     
-    console.log('[updateAssessmentProgress] Current user:', currentUser, 'Sanitized:', sanitizedName);
-    
     daftarInovasi.forEach(inovasi => {
       const draft = allDraf[inovasi.judul];
       
@@ -1518,10 +1548,6 @@
 
   async function loadRankingData() {
     const all = await loadAllDraf();
-    console.log('[loadRankingData] RAW DATA from loadAllDraf:', all);
-    console.log('[loadRankingData] typeof all:', typeof all);
-    console.log('[loadRankingData] Array.isArray(all):', Array.isArray(all));
-    console.log('[loadRankingData] Object.keys(all):', Object.keys(all));
     
     // PERBAIKAN: Filter hanya entries yang merupakan data inovasi valid
     // Bukan property object seperti 'activeJuri', 'bentukInovasi', dll
@@ -1572,8 +1598,6 @@
       return true;
     });
     
-    console.log('[loadRankingData] Filtered entries count:', entries.length);
-
     // Buat lookup SEMUA data (termasuk excluded) untuk merge alias
     const allLookupFull = {};
     Object.entries(all).forEach(([k, d]) => { if (typeof d === 'object' && d) allLookupFull[k] = d; });
@@ -1650,21 +1674,6 @@
       // Resolve judul ke nama canonical (alias → judul baru)
       const judulDisplay = resolveJudulAlias(judulKey);
       
-      console.log('  Metadata lookup:', {
-        judulKey,
-        foundInJudul: !!daftarInovasiJudulLengkap.find(i => i.judul === judulKey),
-        foundInSID: !!daftarInovasiSID.find(i => i.judul === judulKey),
-        perangkatDaerah: meta.perangkatDaerah || "—"
-      });
-      
-      console.log('  Score arrays:', {
-        indArr: indArr.length,
-        judArr: judArr.length,
-        avgInd,
-        avgJud,
-        total
-      });
-      
       // For juri_judul: count juries yang sudah simpan final (skorJudulPerJuri > 0)
       let judulJuriCompleted = 0;
       JURI_LIST_JUDUL.forEach(juriName => {
@@ -1700,7 +1709,6 @@
       };
     }).sort((a,b) => b.total - a.total);
     
-    console.log('[loadRankingData] Processed result:', result);
     return result;
   }
 
@@ -1812,11 +1820,8 @@
 
   // Pastikan fungsi dapat diakses secara global
   window.renderLandingRanking = async function() {
-    console.log('[renderLandingRanking] START');
     const all  = await loadRankingData();
-    console.log('[renderLandingRanking] Got all data:', all.length, 'items');
     const data = currentTab === "semua" ? all : all.filter(i => i.kategori === currentTab);
-    console.log('[renderLandingRanking] Filtered data for tab', currentTab, ':', data.length, 'items');
     const cont = document.getElementById("landingRankingContainer");
 
     if (data.length === 0) {
@@ -1833,7 +1838,6 @@
     _rankingData = data;
     rankingCurrentPage = 1;
     renderRankingPage(1);
-    console.log('[renderLandingRanking] Rendered', data.length, 'items');
   };
 
   window.clearAllData = async function() {
@@ -1903,6 +1907,7 @@
     }
 
     // 3. Refresh UI
+    if (typeof invalidateDrafCache === 'function') invalidateDrafCache();
     await renderLandingRanking();
     await updateStatusCards("");
     sel.value = "";
@@ -1978,6 +1983,7 @@
       }
       
       // Refresh UI
+      if (typeof invalidateDrafCache === 'function') invalidateDrafCache();
       await renderLandingRanking();
       
     } catch(error) {
@@ -2075,6 +2081,7 @@
       }
       
       // Update UI
+      if (typeof invalidateDrafCache === 'function') invalidateDrafCache();
       await renderLandingRanking();
       await populateInovasiDropdown();
       const sel = document.getElementById('globalInovasi');
@@ -2630,22 +2637,27 @@
     if (e.target === this) tutupModalOral();
   });
   (async function initRanking() {
-    // Render langsung dari localStorage tanpa tunggu Firebase
+    // Render dashboard 1 dulu dari localStorage — cepat, tidak blokir UI
     await renderLandingRanking();
 
-    // Init dashboard 2 & 3 juga
-    await renderOralRanking();
-    await populateJuriSelect();
-    await renderJuriRanking();
+    // Dashboard 2 & 3 ditunda sedikit agar UI bisa responsif dulu
+    setTimeout(async () => {
+      await Promise.all([
+        renderOralRanking(),
+        populateJuriSelect()
+      ]);
+      // Juri ranking hanya render jika ada juri yang dipilih
+      if (activeJuriName) await renderJuriRanking();
+    }, 300);
 
-    // Firebase sync di background
+    // Firebase sync di background — re-render setelah data terbaru tiba
     if (typeof firebaseReadyPromise !== 'undefined') {
       firebaseReadyPromise.then(async (status) => {
         if (status === 'connected') {
+          if (typeof invalidateDrafCache === 'function') invalidateDrafCache();
           await renderLandingRanking();
-          await renderOralRanking();
-          await populateJuriSelect();
-          await renderJuriRanking();
+          await Promise.all([renderOralRanking(), populateJuriSelect()]);
+          if (activeJuriName) await renderJuriRanking();
         }
       });
     }
